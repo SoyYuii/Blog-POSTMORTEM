@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Mortem: boton desaparecido en mobile.</title>
+  <link rel="stylesheet" href="CSS/main.css" />
+</head>
+<body>
+<div class="container">
+
+  <header class="blog-header">
+    <h1>Post-Mortem: Cuando un boton "Agregar al carrito" desaparecio en mobile</h1>
+    <div class="blog-meta">
+      <span>Autor: Lizeth Rojas</span>
+      <span class="sep">|</span>
+      <span>Fecha del incidente: 14 de julio de 2026</span>
+      <span class="sep">|</span>
+      <span>Duracion: 45 min</span>
+      <span class="sep">|</span>
+      <span>SEV-3</span>
+    </div>
+  </header>
+
+  <p class="intro">
+    Este post-mortem documenta un incidente de regresion CSS en un e-commerce que dejo el boton
+    "Agregar al carrito" invisible en dispositivos moviles durante 45 minutos. Se analizan las causas,
+    las acciones tomadas y las lecciones aprendidas para fortalecer el proceso de desarrollo.
+  </p>
+
+  <!-- CONTEXTO -->
+  <section class="section">
+    <div class="section-header">1. Contexto</div>
+    <p class="seccion-desc">Informacion del proyecto y equipo involucrado.</p>
+
+    <div class="card-info">
+      <table>
+        <tr><td>Proyecto</td><td>Tienda online <strong>ShopNow</strong> (e-commerce)</td></tr>
+        <tr><td>Equipo</td><td>2 desarrolladores frontend, 1 backend, 1 QA, 1 DevOps (tiempo parcial)</td></tr>
+        <tr><td>Stack tecnologico</td><td>React + TypeScript, Node.js, PostgreSQL, AWS</td></tr>
+        <tr><td>CI/CD</td><td>GitHub Actions + deploys manuales a produccion</td></tr>
+        <tr><td>Usuarios activos</td><td>~5,000 diarios, 35% mobile</td></tr>
+      </table>
+    </div>
+
+    <p>
+      El proyecto se encuentra en fase de crecimiento y el equipo prioriza velocidad de entrega.
+      Los cambios a produccion pasan por code review pero no cuentan con pruebas visuales automatizadas.
+      El monitoreo de frontend se limita a errores de JavaScript y tiempo de carga.
+    </p>
+  </section>
+
+  <!-- PROBLEMA -->
+  <section class="section">
+    <div class="section-header">2. Problema</div>
+    <p class="seccion-desc">Descripcion del incidente, su impacto y causa raiz.</p>
+
+    <h3>2.1 Descripcion del incidente</h3>
+    <p>
+      El <strong>14 de julio de 2026</strong> a las <strong>17:10</strong>, se desplego un cambio en el
+      archivo <code>product.css</code> que modificaba el tamano de fuente del boton "Agregar al carrito".
+      Sin embargo, el cambio incluyo accidentalmente la linea <code>z-index: -1</code>, que coloco el boton
+      detras de un contenedor padre en dispositivos moviles. Los usuarios desktop no se vieron afectados.
+    </p>
+
+    <h3>2.2 Timeline</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem;margin:.5rem 0 1rem;">
+      <tr style="background:#f0f4f8;"><th style="padding:.4rem .6rem;text-align:left;">Hora</th><th style="padding:.4rem .6rem;text-align:left;">Evento</th></tr>
+      <tr><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">15:30</td><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">Desarrollador modifica <code>product.css</code>; cambia <code>z-index</code> de 10 a -1 sin intencion.</td></tr>
+      <tr><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">15:45</td><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">PR aprobado en code review (&lt; 5 min). Revisor no detecta el cambio de <code>z-index</code>.</td></tr>
+      <tr><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">16:00</td><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">Merge a <code>main</code>. CI pasa (sin tests visuales).</td></tr>
+      <tr><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">17:10</td><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">Deploy a produccion. Boton invisible en mobile.</td></tr>
+      <tr><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">17:15 - 17:40</td><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">3 clientes reportan el problema. Soporte escala a desarrollo.</td></tr>
+      <tr><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">17:45</td><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">Desarrollador identifica <code>z-index: -1</code> como causa.</td></tr>
+      <tr><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">17:55</td><td style="padding:.3rem .6rem;border-bottom:1px solid #e5e7eb;">Rollback ejecutado. Servicio restaurado.</td></tr>
+    </table>
+
+    <h3>2.3 Impacto</h3>
+    <div class="card-info">
+      <table>
+        <tr><td>Duracion</td><td>45 minutos</td></tr>
+        <tr><td>Usuarios afectados</td><td>~500 usuarios mobile (35% del trafico en esa ventana)</td></tr>
+        <tr><td>Ventas perdidas</td><td>~20 transacciones (~$400 USD)</td></tr>
+        <tr><td>Tiempo de deteccion via reclamos</td><td>5 min</td></tr>
+        <tr><td>Tiempo de resolucion</td><td>10 min (diagnostico + rollback)</td></tr>
+      </table>
+    </div>
+
+    <h3>2.4 Causa raiz (5 Whys)</h3>
+    <blockquote>
+      <strong>1.</strong> El boton era invisible porque <code>z-index: -1</code> lo coloco detras de otro contenedor.<br>
+      <strong>2.</strong> El <code>z-index</code> cambio porque el desarrollador modifico una linea adyacente sin darse cuenta.<br>
+      <strong>3.</strong> El code review no lo detecto porque el revisor se enfoco en cambios de logica, asumiendo que el CSS era seguro.<br>
+      <strong>4.</strong> No hay pruebas que detecten esta regresion porque el pipeline no incluye pruebas visuales automatizadas.<br>
+      <strong>5.</strong> No hay pruebas visuales porque nunca se priorizaron; se asumio que el code review manual era suficiente.
+    </blockquote>
+    <p><strong>Causa raiz:</strong> Falta de pruebas visuales automatizadas en el pipeline combinada con un code review sin checklist especifico para cambios de estilo.</p>
+  </section>
+
+  <!-- ACCIONES -->
+  <section class="section">
+    <div class="section-header">3. Acciones</div>
+    <p class="seccion-desc">Acciones tomadas durante y despues del incidente, incluyendo medidas preventivas.</p>
+
+    <h3>3.1 Acciones inmediatas (mitigacion)</h3>
+    <ul style="padding-left:1.25rem;margin-bottom:.75rem;">
+      <li><span class="tag tag-ops">Soporte</span> Escalada rapida de reclamos a desarrollo (5 min).</li>
+      <li><span class="tag tag-front">Dev</span> Identificacion del cambio de <code>z-index</code> como causa raiz.</li>
+      <li><span class="tag tag-ops">Ops</span> Rollback del deploy anterior (10 min).</li>
+      <li><span class="tag tag-team">QA</span> Verificacion post-rollback en dispositivos mobile.</li>
+      <li><span class="tag tag-team">Team</span> Comunicacion a stakeholders del incidente y resolucion.</li>
+    </ul>
+
+    <h3>3.2 Medidas preventivas</h3>
+
+    <div class="leccion">
+      <strong>P1 - Pruebas visuales automatizadas</strong>
+      <p>Implementar una suite de regression screenshots con Chromatic o Playwright para las paginas clave (producto, carrito, checkout) en desktop y mobile. El pipeline bloqueara el deploy si hay diferencias visuales no aprobadas.</p>
+      <p><span class="tag tag-front">Frontend Lead</span> <span class="tag tag-ops">QA</span> Plazo: 2 semanas</p>
+    </div>
+
+    <div class="leccion">
+      <strong>P2 - Checklist de code review para CSS</strong>
+      <p>Agregar al template de PR una seccion obligatoria: "Cambios en CSS: marcar si se modifico <code>z-index</code>, <code>position</code>, <code>display</code>. Adjuntar captura de pantalla en mobile."</p>
+      <p><span class="tag tag-team">Tech Lead</span> Plazo: 1 semana</p>
+    </div>
+
+    <div class="leccion">
+      <strong>P3 - Deploy canario (fases)</strong>
+      <p>Configurar despliegue gradual: 10% -> 50% -> 100% con monitoreo de errores y metricas de conversion entre cada fase. El deploy a todo el publico requiere aprobacion explicita.</p>
+      <p><span class="tag tag-ops">DevOps</span> Plazo: 4 semanas</p>
+    </div>
+
+    <div class="leccion">
+      <strong>P4 - Alerta temprana por reclamos de soporte</strong>
+      <p>Configurar un dashboard que alerte al equipo de desarrollo cuando se reciban 3 o mas reclamos similares en menos de 10 minutos, activando una revision automatica del ultimo deploy.</p>
+      <p><span class="tag tag-ops">DevOps</span> <span class="tag tag-team">PM</span> Plazo: 3 semanas</p>
+    </div>
+
+    <div class="leccion">
+      <strong>P5 - Capacitacion interna sobre CSS y stacking context</strong>
+      <p>Charla tecnica de 30 minutos sobre cascada CSS, stacking context y buenas practicas para evitar regresiones visuales accidentales.</p>
+      <p><span class="tag tag-front">Frontend Lead</span> Plazo: 2 semanas</p>
+    </div>
+  </section>
+
+  <!-- APRENDIZAJES -->
+  <section class="section">
+    <div class="section-header">4. Aprendizajes</div>
+    <p class="seccion-desc">Lecciones aprendidas y reflexion sobre feedback radicalmente sincero.</p>
+
+    <h3>4.1 Lo que salio bien</h3>
+    <div class="leccion">
+      <p><strong>Rollback rapido:</strong> el equipo tenia un proceso claro de rollback y se ejecuto en minutos sin dudas.</p>
+      <p><strong>Comunicacion eficaz:</strong> soporte na escalo a desarrollo sin burocracia, evitando demoras.</p>
+      <p><strong>Impacto acotado:</strong> al afectar solo a usuarios mobile y durar poco, las perdidas fueron minimas.</p>
+    </div>
+
+    <h3>4.2 Lo que salio mal</h3>
+    <div class="leccion">
+      <p><strong>Sin deteccion automatica:</strong> el monitoreo no detecto la caida de conversion en mobile; solo los reclamos de usuarios alertaron al equipo.</p>
+      <p><strong>Code review insuficiente:</strong> el revisor se enfoco unicamente en logica de negocio y no reviso cambios de estilo.</p>
+      <p><strong>Ausencia de pruebas visuales:</strong> el pipeline no tenia forma de detectar una regresion visual por cambio de CSS.</p>
+    </div>
+
+    <h3>4.3 Que mejorar</h3>
+    <div class="leccion">
+      <p>Automatizar pruebas visuales, implementar checklist de code review para CSS, configurar alertas basadas en reclamos de soporte y adoptar deploys progresivos para reducir el radio de impacto de errores.</p>
+    </div>
+
+    <!-- REFLEXION FEEDBACK RADICALMENTE SINCERO -->
+    <div class="reflexion-box">
+      <h3>Reflexion: Aplicacion de feedback radicalmente sincero</h3>
+      <p>
+        Durante el proceso apliqué feedback radicalmente sincero sobre cómo gestioné el cambio: el problema no fue solo que el ajuste a product.css terminó afectando el z-index del botón, sino que no validé el comportamiento en dispositivos móviles antes del despliegue. La causa raíz quedó clara al identificar la línea z-index: -1, y el post-mortem me obligó a revisar mi criterio de ‘está bien porque en desktop funciona’. A partir de este incidente, incorporé verificación cross-device (especialmente mobile) como paso previo al deploy y documenté la decisión y la mitigación para que el aprendizaje quede trazable. Aprendí que la sinceridad útil no es solo explicar el bug, sino cambiar el proceso para que no se repita.
+      </p>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    Blog tecnico - Documentacion Post-Mortem: boton desaparecido en mobile.
+  </footer>
+
+</div>
+</body>
+</html>

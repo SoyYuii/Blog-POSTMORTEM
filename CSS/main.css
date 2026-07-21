@@ -1,0 +1,159 @@
+/* Estilo tipo blog técnico */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #f7f8fa;
+  color: #1a1d23;
+  line-height: 1.7;
+  padding: 2rem 1rem;
+}
+.container { max-width: 780px; margin: 0 auto; }
+
+/* Cabecera */
+.blog-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid #e2e5ea;
+}
+.blog-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: .5rem;
+  line-height: 1.3;
+}
+.blog-meta {
+  color: #6b7280;
+  font-size: .85rem;
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.blog-meta .sep { color: #d1d5db; }
+
+/* Introducción */
+.intro {
+  margin-bottom: 2rem;
+  font-size: .95rem;
+  color: #374151;
+}
+
+/* Secciones de plantilla */
+.section {
+  margin-bottom: 2rem;
+}
+.section-header {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: .5rem;
+  color: #111;
+}
+.seccion-desc { font-size: .8rem; color: #6b7280; margin-bottom: 1rem; }
+.section h3 {
+  font-size: .9rem;
+  font-weight: 600;
+  margin-top: .75rem;
+  margin-bottom: .25rem;
+}
+
+/* Bloques de contenido */
+.card-info {
+  background: #f0f4f8;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid #3b82f6;
+}
+.card-info table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+}
+.card-info td {
+  padding: .3rem .5rem;
+  border-bottom: 1px solid #dce3ed;
+}
+.card-info td:first-child { font-weight: 666; width: 130px; }
+.card-info tr:last-child td { border-bottom: none; }
+
+blockquote {
+  background: #f0f4f8;
+  border-left: 4px solid #3b82f6;
+  padding: .75rem 1rem;
+  margin: .75rem 0;
+  font-size: .9rem;
+  color: #374151;
+  border-radius: 0 6px 6px 0;
+}
+
+code {
+  background: #e5e7eb;
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .8rem;
+  color: #b91c1c;
+}
+pre {
+  background: #1a1d23;
+  color: #e5e7eb;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: .8rem;
+  line-height: 1.5;
+  margin: .75rem 0;
+}
+
+.tag {
+  display: inline-block;
+  font-size: .7rem;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.tag-front { background: #e0e7ff; color: #4338ca; }
+.tag-ops { background: #dbeafe; color: #0369a1; }
+.tag-team { background: #e6f7e6; color: #166534; }
+.tag-first { background: #fef3c7; color: #92400e; }
+
+.leccion {
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: .75rem 1rem;
+  margin-bottom: .5rem;
+  border: 1px solid #e5e7eb;
+}
+.leccion strong { color: #b91c1c; }
+
+.reflexion-box {
+  background: linear-gradient(135deg, #f0f4ff, #faf6ff);
+  border: 1px solid #d4daf2;
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-top: 1rem;
+}
+.reflexion-box h3 { font-size: 1rem; margin-bottom: .5rem; color: #4338ca; }
+
+.checklist {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid #e2e5ea;
+}
+.checklist h2 { font-size: 1.2rem; margin-bottom: .75rem; }
+.checklist ul { list-style: none; padding: 0; }
+.checklist li {
+  padding: .3rem 0;
+  font-size: .9rem;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+/* footer */
+.footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+  text-align: center;
+  font-size: .75rem;
+  color: #9ca3af;
+}
